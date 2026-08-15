@@ -1,0 +1,17 @@
+Data Fairness Reflection
+
+What I grouped and counted: checkouts by neighborhood, registered members by neighborhood. I excluded the 3 orphan IDs from the Kickoff sheet so only real members were in my counts.
+
+Unadjusted checkout total by neighborhood: Maadi 115, Nasr City 104, Heliopolis 89, Zamalek 70, Shubra 34.
+
+What fair representation looks like: The raw totals are unfair comparisons because the number of members is uneven from neighborhood to neighborhood. So, I also divided checkouts per neighborhood by the number of members per neighborhood:
+
+Maadi 5.23, Nasr City 5.20, Heliopolis 4.94, Zamalek 5.00, Shubra 5.67.
+
+Now all the neighborhoods are within half a book of each other. All kids, no matter which of the five neighborhoods, check out roughly the same number of books.
+
+The gap I discovered: The gap lies in membership, not reading behavior. Shubra has only 6 registered members, as compared to 14-22 in the others. Shubra's checkout total appears low only because its number of members is too low.
+
+A reasonable hypothesis: Shubra might have fewer members due to fewer outreach efforts or a smaller population registered with the library. It is not a matter of lacking interest in reading; in fact, Shubra members who are already registered are reading more than average.
+
+A realistic measure for next summer: Implement a membership drive specifically for Shubra (e.g., a table at an event or school) because the data suggests that the issue is getting membership, not fostering enthusiasm.
