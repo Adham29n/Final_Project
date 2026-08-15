@@ -1,0 +1,43 @@
+# Data Integrity Report
+
+Total combined dataset: 417 rows (391 from db join; 26 from Reading Kickoff page)
+
+1. Missing Values
+
+Observation: The columns firstname, lastname, grade, neighborhood, membershipstatus, and joindate are absent for the same 26 rows--those with Checkout source "Reading Kickoff" -- whereas 6 additional rows only have grade and join_date missing for other sources; and 91 checkouts in the overall dataset are not yet returned.
+
+Hypothesis: The missing data from Kickoff aren't absent from any individual field by random occurrence, rather they are missing in groups of 6 attributes because the sign-up sheets collected only memberid, bookid, and date manually, thus it never intended to capture student member info directly. 6 individual missing grades/join-dates in other sources should be regarded as standard registration missing values. No return_date fields are genuinely missing as of early Summer--all 26 Kickoff values have deliberately not been assigned one and the 65 remaining have just not yet returned.
+
+Implication: Simply leaving the 26 missing Kickoff student entries entirely absent in a summary, per-neighborhood/per-grade report would present an inflated impression that kickoff went with limited participation. Moreover, discarding all entries lacking a return_date could remove relevant checkout observations.
+
+Insight: A more nuanced interpretation is appropriate: the absence is by design or context, as observed (e.g. Kickoff registration sheet did not capture member info and some books yet need to be returned). Implemented a -1 placeholder for missing grades and "unknown" for other absent data for Kickoff records/empty fields for awareness without imposing potentially-false interpretations. Maintained original NULL entries for missing return-dates.
+
+2. Duplicate Records
+
+Observation: The dataset contains 8 pairs of identical records that are completely indistinguishable, across the join, for memberid, bookid, and checkout_date. This results in a total of 16 duplicated rows.
+
+Hypothesis: this most certainly appears to be instances of human error during data entry - in essence the same borrowing interaction registered twice in rapid succession, as it would be remarkable for someone to be borrowing the identical book the precise same day on exactly 8 independent occasions.
+
+Implication: the most damaging aspect is that this would essentially double count every single one of the 8 borrowed interactions, thus skewing overall data-on-'book'-(d)ependancies in an up-scale way.
+
+Insight: true duplicates such as the listed below are risk-free, they can be eliminated with no loss whatsoever as those interactions are effectively being accounted for double anyway, the concern there would be de-duplicating by mistake what was an actual interaction. Removed the second member instance for each set of duplicates.
+
+3. Inconsistent Formatting
+
+Observation: The ‘membership\_status’ column presents with four different variations for only two relevant membership status labels (“active/Active”, “inactive/Inactive”), and there are nine variations for a single relevant neighborhood name (“Zamalek”/”zamalek,” “Nasr City”/”Nasr City,” “Maadi”/”Maadi”). The latter are due to different white spacing, andcasing standards used to mark some of the neighborhood names.
+
+Hypothesis: It looks like different people manually imputing names to each field caused the differences in casing, title,and spacing, this is common with any entry by hand.
+
+Implication: the current 9 representations of neighborhood could be broken into two different distinct regions in one example, which artificially makes their volumes much smaller than the other one and therefore has implications on Fairness(Task 3) among many other measures related to neighborhood. Status having 4 labels is almost as problematic.
+
+Insight: There's nothing inherently wrong in the data itself, merely how individual data-points are worded, therefore it is safe to eliminate or combine. I've standardized by removing leading spaces, converting to lower/upper case where needed and trimmed off extraneous spaces so that we're reporting true values everywhere.
+
+4. Orphan Records
+
+Observation: Five checkout records in the dataset relate to three memberids (1104, 1150, and 1201) which don’t show up at all in the member table. All of these come solely from the “Reading Kickoff” origin, and they share the same checkoutdate at time of entry and date of return at latest.
+
+Hypothesis:This seems to coincide with the unique functionality of the Reading Kickoff; those students can go ahead without needing the library ID (which most did not have that date) so they weren't ever in the database in the first place, which isn't a mistake.
+
+Implication: if it was a simple matter of dropping those rows and thereby 'fixing' the problem then in reality it would undercount books read, but on the other hand if a report didn't have a method for excluding these 5 rows for, instance, the Fairness report, it might include unaccounted individuals into,say, 'neighbourhood-based book readings'.
+
+Insight: a quick and easy fix of merely deleting these 5 rows isn't quite in the book--not so the story wouldn't be misrepresented anyway...and we'd be omitting readers as a fact. Nevertheless, we cannot claim a connection for those individuals to neighbourhood data for fairness as they're not registered members in our system. So introduced isregisteredmember column.
